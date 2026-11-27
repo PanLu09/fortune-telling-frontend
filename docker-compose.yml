@@ -1,0 +1,81 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.12.6
+    container_name: fortune-qdrant
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+      - qdrant_snapshots:/qdrant/snapshots
+    environment:
+      QDRANT__STORAGE__SNAPSHOTS_PATH: /qdrant/snapshots
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "timeout 5 bash -c 'cat < /dev/null > /dev/tcp/127.0.0.1/6333'"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  backend:
+    build:
+      context: ../laplacelab-fortune-backend/fortune-telling-backend
+      dockerfile: Dockerfile
+    env_file:
+      - ../laplacelab-fortune-backend/fortune-telling-backend/.env
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      RAG_ENABLED: ${RAG_ENABLED:-true}
+      RAG_VARIANT: ${RAG_VARIANT:-hybrid}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173}
+    ports:
+      - "8000:8000"
+    depends_on:
+      qdrant:
+        condition: service_healthy
+
+  rag-indexer:
+    build:
+      context: ../laplacelab-fortune-backend/fortune-telling-backend
+      dockerfile: Dockerfile
+    env_file:
+      - ../laplacelab-fortune-backend/fortune-telling-backend/.env
+    environment:
+      QDRANT_URL: http://qdrant:6333
+    command: ["python", "-m", "rag.ingest", "--app", "all", "--recreate"]
+    profiles: ["maintenance"]
+    depends_on:
+      qdrant:
+        condition: service_healthy
+
+  rag-backup:
+    build:
+      context: ../laplacelab-fortune-backend/fortune-telling-backend
+      dockerfile: Dockerfile
+    env_file:
+      - ../laplacelab-fortune-backend/fortune-telling-backend/.env
+    environment:
+      QDRANT_URL: http://qdrant:6333
+    command: ["python", "-m", "rag.backup"]
+    profiles: ["maintenance"]
+    depends_on:
+      qdrant:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile
+    environment:
+      NUXT_PUBLIC_FORTUNE_API_BASE: ${NUXT_PUBLIC_FORTUNE_API_BASE:-http://localhost:8000}
+      NUXT_PUBLIC_FORTUNE_RAG_VARIANT: ${NUXT_PUBLIC_FORTUNE_RAG_VARIANT:-hybrid}
+      NUXT_PUBLIC_FORTUNE_ENABLE_MEMORY: ${NUXT_PUBLIC_FORTUNE_ENABLE_MEMORY:-true}
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  qdrant_data:
+  qdrant_snapshots:

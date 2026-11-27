@@ -1,7 +1,7 @@
 /* assets/css/fonts.css */
 @font-face {
   font-family: "Douyin Sans";
-  src: url("/assets/fonts/DouyinSansBold.ttf") format("truetype");
+  src: url("/fonts/DouyinSansBold.ttf") format("truetype");
   font-weight: 700;
   font-style: normal;
   font-display: swap; /* Optional: improves performance */
@@ -9,14 +9,14 @@
 
 @font-face {
   font-family: "Fontquan XinYilogoTi";
-  src: url("/assets/fonts/Fontquan-XinYilogoTi.ttf") format("truetype");
+  src: url("/fonts/Fontquan-XinYilogoTi.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap; /* Optional: improves performance */
 }
 @font-face {
   font-family: "PingFang SC";
-  src: url("/assets/fonts/PINGFANG-REGULAR.ttf") format("truetype");
+  src: url("/fonts/PINGFANG-REGULAR.ttf") format("truetype");
   font-weight: 400;
   font-style: normal;
   font-display: swap; /* Optional: improves performance */

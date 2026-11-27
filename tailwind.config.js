@@ -18,7 +18,8 @@ export default {
     },
     screens: {
       'lg': '1024px',
-      'xl': '1920px'
+      // 'xl': '1435px',
+      'xl-and-tall': { 'raw': '(min-width: 1435px) and (min-height: 945px)' },
     }
   },
   plugins: [],
